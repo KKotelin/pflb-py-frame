@@ -34,6 +34,16 @@ class ApiSettings(BaseConfigModel):
         return value
 
 
+class DbSettings(BaseConfigModel):
+    host: str = Field(min_length=1)
+    port: int = Field(default=5432, gt=0, le=65535)
+    dbname: str = Field(min_length=1)
+    user: str = Field(min_length=1)
+    password: SecretStr = Field(min_length=1)
+    connect_timeout: int = Field(default=10, gt=0)
+    statement_timeout: int = Field(default=10, gt=0)
+
+
 class Settings(BaseConfigModel):
     env: Environment
     api: ApiSettings

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from config.config_model import ApiSettings, Settings, UserCredentials
+from config.config_model import ApiSettings, DbSettings, Settings, UserCredentials
 from config.environment import Environment
 
 
@@ -19,6 +19,16 @@ def _get_required_env(name: str) -> str:
     return value
 
 
+def _get_environment() -> Environment:
+    """Загружает .env и определяет выбранный стенд."""
+    load_dotenv(ENV_FILE, override=False)
+
+    try:
+        return Environment(_get_required_env("ENV"))
+    except ValueError:
+        raise ValueError("ENV not found") from None
+
+
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     """Загружает, проверяет и кеширует настройки выбранного стенда.
@@ -27,13 +37,7 @@ def get_settings() -> Settings:
     ENV определяет выбор DEV_* или PROD_*.
     Для переключения стенда нужен новый запуск.
     """
-    load_dotenv(ENV_FILE, override=False)
-
-    try:
-        env = Environment(_get_required_env("ENV"))
-    except ValueError:
-        raise ValueError("ENV not found") from None
-
+    env = _get_environment()
     prefix = env.value.upper()
     return Settings(
         env=env,
@@ -45,4 +49,19 @@ def get_settings() -> Settings:
             username=_get_required_env(f"{prefix}_USERNAME"),
             password=_get_required_env(f"{prefix}_PASSWORD"),
         ),
+    )
+
+
+@lru_cache(maxsize=1)
+def get_db_settings() -> DbSettings:
+    """Загружает настройки БД отдельно от настроек API, без подключения."""
+    prefix = _get_environment().value.upper()
+    return DbSettings(
+        host=_get_required_env(f"{prefix}_DB_HOST"),
+        port=getenv(f"{prefix}_DB_PORT") or 5432,
+        dbname=_get_required_env(f"{prefix}_DB_NAME"),
+        user=_get_required_env(f"{prefix}_DB_USER"),
+        password=_get_required_env(f"{prefix}_DB_PASSWORD"),
+        connect_timeout=getenv(f"{prefix}_DB_CONNECT_TIMEOUT") or 10,
+        statement_timeout=getenv(f"{prefix}_DB_STATEMENT_TIMEOUT") or 10,
     )
