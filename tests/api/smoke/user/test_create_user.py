@@ -42,8 +42,16 @@ class TestCreateUser:
         assert_status_code(response, 201)
         actual_user = CreateUserResponse.model_validate(response.json())
 
-        assert_equal(actual_user.first_name, user.first_name, "API: имя пользователя")
-        assert_equal(actual_user.second_name, user.second_name, "API: фамилия пользователя")
+        assert_equal(
+            actual_user.first_name,
+            user.first_name,
+            "API: имя пользователя",
+        )
+        assert_equal(
+            actual_user.second_name,
+            user.second_name,
+            "API: фамилия пользователя",
+        )
         assert_equal(actual_user.age, user.age, "API: возраст пользователя")
         assert_equal(actual_user.sex, user.sex, "API: пол пользователя")
         assert_equal(actual_user.money, user.money, "API: деньги пользователя")
@@ -51,7 +59,15 @@ class TestCreateUser:
         db_user = user_db_client.get_by_id(actual_user.id)
 
         assert_equal(db_user.id, actual_user.id, "БД: ID пользователя")
-        assert_equal(db_user.first_name, user.first_name, "БД: имя пользователя")
-        assert_equal(db_user.second_name, user.second_name, "БД: фамилия пользователя")
+        assert_equal(
+            db_user.first_name,
+            user.first_name,
+            "БД: имя пользователя",
+        )
+        assert_equal(
+            db_user.second_name,
+            user.second_name,
+            "БД: фамилия пользователя",
+        )
         assert_equal(db_user.age, user.age, "БД: возраст пользователя")
         assert_equal(db_user.money, user.money, "БД: деньги пользователя")

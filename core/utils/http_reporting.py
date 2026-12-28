@@ -1,5 +1,3 @@
-"""Формирует HTTP-логи и вложения Allure, маскируя секреты."""
-
 import json
 import logging
 from collections.abc import Mapping
@@ -25,7 +23,6 @@ logger = logging.getLogger("api")
 
 
 def mask_headers(headers: Mapping[str, str]) -> dict[str, str]:
-    """Скрывает значения заголовков из SENSITIVE_HEADERS."""
     return {
         name: "***" if name.lower() in SENSITIVE_HEADERS else value
         for name, value in headers.items()
@@ -33,7 +30,6 @@ def mask_headers(headers: Mapping[str, str]) -> dict[str, str]:
 
 
 def mask_json(data: object) -> object:
-    """Рекурсивно скрывает значения полей из SENSITIVE_JSON_FIELDS."""
     if isinstance(data, dict):
         return {
             key: (
@@ -51,7 +47,6 @@ def mask_json(data: object) -> object:
 
 
 def format_body(body: str | bytes | None) -> str:
-    """Форматирует и маскирует JSON, остальные тела опускает."""
     if body is None or body == "" or body == b"":
         return "<empty>"
 
@@ -70,13 +65,6 @@ def format_body(body: str | bytes | None) -> str:
 
 
 def report_http_exchange(response: Response) -> None:
-    """Записывает запрос и ответ в лог и текстовое вложение Allure.
-
-    Показывает метод, URL, заголовки, JSON-тела и статус.
-    Маскирует известные секретные поля и заголовки.
-    Параметры URL передаются без маскирования.
-    Исходные запрос и ответ не изменяются и не проверяются.
-    """
     request = response.request
 
     request_headers = json.dumps(

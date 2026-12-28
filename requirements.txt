@@ -1,4 +1,3 @@
-# Direct dependencies. Their dependencies are installed automatically by pip.
 allure-pytest==2.16.0
 allure-python-commons==2.16.0
 Faker==40.23.0
