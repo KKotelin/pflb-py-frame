@@ -15,19 +15,18 @@ from config.setting import get_db_settings, get_settings
 
 @pytest.fixture
 def settings() -> Settings:
-    """Возвращает кешированные настройки выбранного стенда."""
     return get_settings()
 
 
 @pytest.fixture
 def db_settings() -> DbSettings:
-    """Проверяет настройки БД только для тестов, запросивших эту фикстуру."""
     return get_db_settings()
 
 
 @pytest.fixture
-def db_connection(db_settings: DbSettings) -> Iterator[Connection[dict[str, Any]]]:
-    """Создаёт read-only соединение на один тест и гарантирует его закрытие."""
+def db_connection(
+    db_settings: DbSettings,
+) -> Iterator[Connection[dict[str, Any]]]:
     with psycopg.connect(
         host=db_settings.host,
         port=db_settings.port,
@@ -47,20 +46,17 @@ def db_connection(db_settings: DbSettings) -> Iterator[Connection[dict[str, Any]
 
 @pytest.fixture
 def api_session() -> Iterator[requests.Session]:
-    """Создаёт HTTP-сессию и закрывает её после теста."""
     with requests.session() as session:
         yield session
 
 
 @pytest.fixture
 def api_client(api_session: requests.Session, settings: Settings) -> ApiClient:
-    """Создаёт клиент без логина с настройками API стенда."""
     return ApiClient(session=api_session, settings=settings.api)
 
 
 @pytest.fixture
 def authorized_api_client(settings: Settings) -> Iterator[ApiClient]:
-    """Выполняет логин в отдельной сессии и закрывает её после теста."""
     with requests.Session() as session:
         client = ApiClient(session=session, settings=settings.api)
         token = AuthClient(api_client=client).login(settings.auth)
